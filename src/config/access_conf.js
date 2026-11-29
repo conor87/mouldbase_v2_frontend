@@ -149,16 +149,10 @@ export const ACCESS_TABLE = [
     description: "Panel superadmina",
   },
   {
-    module: "Dashboard",
-    path: "/dashboard",
+    module: "Stats",
+    path: "/stats",
     allowedRoles: ["superadmin"],
-    description: "Główny dashboard systemowy",
-  },
-  {
-    module: "Work hours",
-    path: "/work-hours",
-    allowedRoles: ["superadmin"],
-    description: "Pracochłonność według task i miesiąca",
+    description: "Statystyki TPM, przezbrojeń i pracochłonności",
   },
 ];
 

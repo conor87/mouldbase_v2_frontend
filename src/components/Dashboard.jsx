@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useState } from "react";
 import axios from "axios";
 import { API_BASE } from "../config/api.js";
 
@@ -20,9 +20,8 @@ const getChangeoverDate = (row) =>
 
 const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
-export default function Dashboard() {
+export default function Dashboard({ section = "tpm" }) {
   const token = localStorage.getItem("access_token");
-  const authHeaders = () => (token ? { Authorization: `Bearer ${token}` } : {});
 
   const [tpms, setTpms] = useState([]);
   const [changeovers, setChangeovers] = useState([]);
@@ -30,24 +29,18 @@ export default function Dashboard() {
   const [error, setError] = useState(null);
   const [yearFilter, setYearFilter] = useState("all");
 
-  const refreshAll = async () => {
+  const refreshAll = useCallback(async () => {
     try {
       setLoading(true);
       setError(null);
 
-      const [resTpm, resChangeovers] = await Promise.all([
-        axios.get(`${API_BASE}/tpm/`, {
-          params: { limit: 5000 },
-          headers: { ...authHeaders() },
-        }),
-        axios.get(`${API_BASE}/changeovers/`, {
-          params: { limit: 5000 },
-          headers: { ...authHeaders() },
-        }),
-      ]);
-
-      setTpms(normalizeList(resTpm.data));
-      setChangeovers(normalizeList(resChangeovers.data));
+      const endpoint = section === "tpm" ? "tpm" : "changeovers";
+      const response = await axios.get(`${API_BASE}/${endpoint}/`, {
+        params: { limit: 5000 },
+        headers: token ? { Authorization: `Bearer ${token}` } : {},
+      });
+      if (section === "tpm") setTpms(normalizeList(response.data));
+      else setChangeovers(normalizeList(response.data));
     } catch (err) {
       console.error(err);
       setError("Nie udalo sie pobrac danych.");
@@ -56,16 +49,16 @@ export default function Dashboard() {
     } finally {
       setLoading(false);
     }
-  };
+  }, [section, token]);
 
   useEffect(() => {
     refreshAll();
-  }, []);
+  }, [refreshAll]);
 
   const years = useMemo(() => {
     const set = new Set();
-    (tpms || []).forEach((row) => {
-      const raw = getRowDate(row);
+    (section === "tpm" ? tpms : changeovers).forEach((row) => {
+      const raw = section === "tpm" ? getRowDate(row) : getChangeoverDate(row);
       if (!raw) return;
       const d = new Date(raw);
       if (Number.isNaN(d.getTime())) return;
@@ -73,7 +66,7 @@ export default function Dashboard() {
     });
     const list = Array.from(set).sort((a, b) => b - a).map(String);
     return ["all", ...list];
-  }, [tpms]);
+  }, [tpms, changeovers, section]);
 
   const monthBuckets = useMemo(() => {
     const buckets = months.map(() => ({ total: 0, open: 0 }));
@@ -189,9 +182,9 @@ export default function Dashboard() {
     <div className="p-10 text-white">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between mb-6">
         <div>
-          <h1 className="text-4xl text-cyan-400 font-bold">TPM stats</h1>
+          <h1 className="text-4xl text-cyan-400 font-bold">{section === "tpm" ? "TPM" : "Przezbrojenia"}</h1>
           <div className="text-sm text-slate-300">
-            TPM: zgloszone i niezamkniete w podziale na miesiace.
+            {section === "tpm" ? "TPM: zgłoszone i niezamknięte w podziale na miesiące." : "Przezbrojenia: wszystkie i niewykonane w podziale na miesiące."}
           </div>
         </div>
 
@@ -218,6 +211,7 @@ export default function Dashboard() {
 
       {!loading && !error && (
         <>
+          {section === "tpm" && <>
           <div className="text-sm text-slate-300 mb-2">TPM</div>
           <div className="flex flex-wrap items-center gap-4 text-sm mb-4">
             <div className="inline-flex items-center gap-2">
@@ -282,7 +276,9 @@ export default function Dashboard() {
             </div>
           </div>
 
-          <div className="mt-8 text-sm text-slate-300 mb-2">Przezbrojenia</div>
+          </>}
+          {section === "changeovers" && <>
+          <div className="text-sm text-slate-300 mb-2">Przezbrojenia</div>
           <div className="flex flex-wrap items-center gap-4 text-sm mb-4">
             <div className="inline-flex items-center gap-2">
               <span className="w-3 h-3 rounded-sm bg-cyan-400 inline-block" />
@@ -349,6 +345,7 @@ export default function Dashboard() {
               </div>
             </div>
           </div>
+          </>}
         </>
       )}
     </div>

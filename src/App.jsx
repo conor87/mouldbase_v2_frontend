@@ -10,7 +10,7 @@ import Footer from './components/Footer.jsx'
 import { useEffect } from "react";
 import { releaseAssignedMesResources } from "./utils/mesRelease.js";
 import { API_BASE } from "./config/api.js";
-import { BrowserRouter as Router, Routes, Route, useNavigate } from "react-router-dom";
+import { BrowserRouter as Router, Routes, Route, Navigate, useNavigate } from "react-router-dom";
 import MouldDetails from "./components/MouldDetails";
 
 import Login from "./components/Login";
@@ -28,8 +28,7 @@ import ProductionAdmin from "./components/ProductionAdmin.jsx";
 import ServiceAdmin from "./components/ServiceAdmin.jsx";
 import AppLayout from "./components/AppLayout.jsx";
 import MouldsAdmin from "./components/MouldsAdmin.jsx";
-import Dashboard from "./components/Dashboard.jsx";
-import WorkHours from "./components/WorkHours.jsx";
+import Stats from "./components/Stats.jsx";
 import CurrentSv from "./components/CurrentSv.jsx";
 import MES from "./components/MES.jsx";
 import MES_MachineGroups from "./components/MES_MachineGroups.jsx";
@@ -183,8 +182,10 @@ function App() {
             <Route element={<RequireRole allowedRoles={["superadmin"]} />}>
               <Route element={<AppLayout />}>
                 <Route path="/superadmin" element={<SuperAdminPanel />} />
-                <Route path="/dashboard" element={<Dashboard />} />
-                <Route path="/work-hours" element={<WorkHours />} />
+                <Route path="/stats" element={<Stats />} />
+                <Route path="/stats/:page" element={<Stats />} />
+                <Route path="/dashboard" element={<Navigate to="/stats/tpm" replace />} />
+                <Route path="/work-hours" element={<Navigate to="/stats/work-hours" replace />} />
               </Route>
             </Route>
 
