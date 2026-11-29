@@ -60,7 +60,7 @@ export default function MES_MachinePanel() {
   const [reportLoading, setReportLoading] = useState(false);
   const [reportError, setReportError] = useState("");
   const [reportShift, setReportShift] = useState(null);
-  const [savingOrderId, setSavingOrderId] = useState(null);
+  const [savingOrderKey, setSavingOrderKey] = useState(null);
   const [reportAction, setReportAction] = useState(null);
   const [reportDate, setReportDate] = useState(todayLocal);
 
@@ -346,8 +346,8 @@ export default function MES_MachinePanel() {
     }
   };
 
-  const saveReportChoice = async (orderId, choice) => {
-    setSavingOrderId(orderId);
+  const saveReportChoice = async (orderId, workstationId, choice) => {
+    setSavingOrderKey(`${orderId}:${workstationId}`);
     setReportError("");
     try {
       const res = await fetch(`${API_BASE}/machine-shift-reports/current?report_date=${reportDate}`, {
@@ -358,6 +358,7 @@ export default function MES_MachinePanel() {
         },
         body: JSON.stringify({
           order_id: orderId,
+          workstation_id: workstationId,
           remaining_hours: choice === "+" ? null : choice,
           is_completed: choice === "+",
         }),
@@ -365,14 +366,14 @@ export default function MES_MachinePanel() {
       if (!res.ok) throw new Error("Nie udało się zapisać raportu.");
       setReportShift((prev) => ({
         ...prev,
-        orders: prev.orders.map((item) => item.order_id === orderId
+        orders: prev.orders.map((item) => item.order_id === orderId && item.workstation_id === workstationId
           ? { ...item, remaining_hours: choice === "+" ? null : choice, is_completed: choice === "+" }
           : item),
       }));
     } catch (err) {
       setReportError(err.message);
     } finally {
-      setSavingOrderId(null);
+      setSavingOrderKey(null);
     }
   };
 
@@ -459,14 +460,14 @@ export default function MES_MachinePanel() {
                 {reportShift.orders.length === 0 && <p className="text-slate-300">Brak wykonywanych zleceń w wybranym dniu.</p>}
                 <div className="space-y-3">
                   {reportShift.orders.map((item) => (
-                    <div key={item.order_id} className="rounded-xl border border-slate-600 bg-slate-900/50 p-4">
+                    <div key={`${item.order_id}:${item.workstation_id}`} className="rounded-xl border border-slate-600 bg-slate-900/50 p-4">
                       <div className="mb-1 text-sm font-medium text-cyan-300">Stanowisko: {item.workstation_names || "—"}</div>
                       <div className="mb-3 font-semibold">{item.order_number} | {item.team || "—"} | {item.product_name || "—"}</div>
-                      <div className="flex flex-wrap gap-2" aria-label={`Pozostały czas dla ${item.order_number}`}>
+                      <div className="flex flex-wrap gap-2" aria-label={`Pozostały czas dla ${item.order_number} na ${item.workstation_names}`}>
                         {[1, 2, 3, 4, 5, 6, 7, 8, "+"].map((choice) => {
                           const selected = choice === "+" ? item.is_completed : item.remaining_hours === choice;
-                          return <button key={choice} type="button" disabled={savingOrderId !== null || reportAction !== null || reportConfirmed}
-                            onClick={() => saveReportChoice(item.order_id, choice)}
+                          return <button key={choice} type="button" disabled={savingOrderKey !== null || reportAction !== null || reportConfirmed}
+                            onClick={() => saveReportChoice(item.order_id, item.workstation_id, choice)}
                             title={choice === "+" ? "Zlecenie zostanie wykonane" : `Pozostało ${choice} godzin na następnej zmianie`}
                             aria-pressed={selected}
                             className={`min-w-10 rounded-lg border px-3 py-2 font-bold transition disabled:opacity-50 ${selected ? "border-cyan-400 bg-cyan-500/30 text-white" : "border-slate-600 hover:bg-slate-700"}`}>{choice}</button>;
@@ -485,7 +486,7 @@ export default function MES_MachinePanel() {
                   </div>
                 ) : reportShift.orders.length > 0 && (
                   <button type="button" onClick={confirmReport}
-                    disabled={!reportComplete || savingOrderId !== null || reportAction !== null}
+                    disabled={!reportComplete || savingOrderKey !== null || reportAction !== null}
                     className="mt-5 rounded-lg bg-green-600 px-5 py-2.5 font-semibold text-white hover:bg-green-500 disabled:cursor-not-allowed disabled:opacity-50">
                     {reportAction === "confirm" ? "Zatwierdzanie…" : "Zatwierdź raport"}
                   </button>
