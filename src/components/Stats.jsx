@@ -13,24 +13,20 @@ const pages = [
 
 function StatsMenu() {
   const [active, setActive] = useState(0);
-  const [paused, setPaused] = useState(false);
 
   useEffect(() => {
-    if (paused || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return undefined;
-    const timer = window.setInterval(() => setActive((index) => (index + 1) % pages.length), 5500);
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return undefined;
+    const timer = window.setInterval(() => setActive((index) => (index + 1) % pages.length), 4000);
     return () => window.clearInterval(timer);
-  }, [paused]);
+  }, []);
 
   const rotate = (direction) => setActive((index) => (index + direction + pages.length) % pages.length);
 
   return (
-    <main className="stats-menu" onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)}
-      onFocusCapture={() => setPaused(true)} onBlurCapture={(event) => {
-        if (!event.currentTarget.contains(event.relatedTarget)) setPaused(false);
-      }}>
+    <main className="stats-menu">
       <div className="stats-menu__intro">
         <div className="stats-menu__eyebrow"><BarChart3 size={18} aria-hidden="true" /> Formy wtryskowe</div>
-        <h1>Stats</h1>
+        <h1>statystyki</h1>
         <p>Wybierz obszar statystyk</p>
       </div>
 
@@ -68,9 +64,9 @@ export default function Stats() {
   return (
     <div>
       <nav aria-label="Podstrony statystyk" className="flex flex-wrap items-center gap-2 px-6 pt-6 md:px-10">
-        <Link to="/stats" className="stats-home-link" aria-label="Otwórz menu Stats">
+        <Link to="/stats" className="stats-home-link" aria-label="Otwórz menu statystyki">
           <span className="stats-home-link__icon"><BarChart3 size={23} aria-hidden="true" /></span>
-          <span>Stats</span>
+          <span>statystyki</span>
         </Link>
         {pages.map((item) => (
           <NavLink key={item.slug} to={`/stats/${item.slug}`}
