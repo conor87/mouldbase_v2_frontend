@@ -15,8 +15,7 @@ function StatsMenu() {
   const [active, setActive] = useState(0);
 
   useEffect(() => {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return undefined;
-    const timer = window.setInterval(() => setActive((index) => (index + 1) % pages.length), 4000);
+    const timer = window.setInterval(() => setActive((index) => (index + 1) % pages.length), 3000);
     return () => window.clearInterval(timer);
   }, []);
 
@@ -49,7 +48,7 @@ function StatsMenu() {
 
       <div className="stats-menu__controls">
         <button type="button" onClick={() => rotate(-1)} aria-label="Poprzednia pozycja"><ChevronLeft aria-hidden="true" /></button>
-        <span>{active + 1} / {pages.length}</span>
+        <span>Auto · {active + 1} / {pages.length}</span>
         <button type="button" onClick={() => rotate(1)} aria-label="Następna pozycja"><ChevronRight aria-hidden="true" /></button>
       </div>
     </main>

@@ -65,7 +65,3 @@
   .stats-menu__card--right { transform: translateX(calc(-50% + 48vw)) translateZ(-120px) rotateY(-30deg) scale(.7); }
   .stats-menu__description { font-size: .73rem; }
 }
-
-@media (prefers-reduced-motion: reduce) {
-  .stats-menu__card { transition: none; }
-}
