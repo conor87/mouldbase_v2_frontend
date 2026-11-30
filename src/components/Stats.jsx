@@ -15,7 +15,7 @@ function StatsMenu() {
   const [active, setActive] = useState(0);
 
   useEffect(() => {
-    const timer = window.setInterval(() => setActive((index) => (index + 1) % pages.length), 3000);
+    const timer = window.setInterval(() => setActive((index) => (index + 1) % pages.length), 5000);
     return () => window.clearInterval(timer);
   }, []);
 
