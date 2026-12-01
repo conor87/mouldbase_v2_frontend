@@ -1,6 +1,7 @@
 import { useNavigate } from "react-router-dom";
 import { Calendar, Factory, Wrench } from "lucide-react";
 import MES_UserBar from "./MES_UserBar.jsx";
+import MES_DailyShiftReport from "./MES_DailyShiftReport.jsx";
 
 const tiles = [
   {
@@ -54,7 +55,10 @@ export default function MES() {
   return (
     <div className="flex flex-col items-center justify-center min-h-[calc(100vh-2rem)] p-6 pt-14">
       <MES_UserBar />
-      <h1 className="text-2xl font-bold mb-6">MES</h1>
+      <div className="mb-6 flex items-center gap-3">
+        <h1 className="text-2xl font-bold">MES</h1>
+        <MES_DailyShiftReport />
+      </div>
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 max-w-4xl">
         {visibleTiles.map((tile) => (
           <button

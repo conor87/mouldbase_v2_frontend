@@ -3,7 +3,7 @@ import { useParams, useNavigate } from "react-router-dom";
 import { API_BASE } from "../config/api.js";
 import { ChevronLeft } from "lucide-react";
 import MES_UserBar from "./MES_UserBar.jsx";
-import MES_ServiceShiftReport from "./MES_ServiceShiftReport.jsx";
+import MES_DailyShiftReport from "./MES_DailyShiftReport.jsx";
 
 const normalizeList = (data) =>
   Array.isArray(data) ? data : data?.results ?? data?.data ?? [];
@@ -224,7 +224,7 @@ export default function MES_ChangeoverPanel() {
       </button>
       <div className="mb-6 flex items-center justify-center gap-3">
         <h1 className="text-2xl font-bold">Panel przezbrajania</h1>
-        <MES_ServiceShiftReport />
+        <MES_DailyShiftReport />
       </div>
 
       {loading ? (

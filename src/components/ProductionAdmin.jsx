@@ -923,7 +923,9 @@ export default function ProductionAdmin() {
     const esc = (v) => String(v ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
     const today = new Date().toISOString().slice(0, 10);
 
-    const ops = filteredOperations;
+    const ops = filteredOperations.slice().sort((a, b) =>
+      Number(a.operation_no) - Number(b.operation_no) || Number(a.id) - Number(b.id)
+    );
     const isSmallPlan = ops.length <= 9;
     const rowsPerSheet = isSmallPlan ? 9 : 20;
     const sheetCount = Math.max(1, Math.ceil(ops.length / rowsPerSheet));
@@ -934,10 +936,10 @@ export default function ProductionAdmin() {
       return Array.from({ length: rowsPerSheet }, (_, i) => {
         const op = pageOps[i];
         return `<tr class="${op ? "" : "empty-row"}">
-          <td class="no"><textarea class="cell-editor no-editor" readonly>${op ? esc(op.operation_no) : ""}</textarea></td>
-          <td class="desc"><textarea class="cell-editor" readonly>${op ? esc(op.description) : ""}</textarea></td>
-          <td class="time"><textarea class="cell-editor time-editor"></textarea></td>
-          <td class="sign"><textarea class="cell-editor sign-editor"></textarea></td>
+          <td class="no"><div class="cell-text no-editor">${op ? esc(op.operation_no) : ""}</div></td>
+          <td class="desc"><div class="cell-text">${op ? esc(op.description) : ""}</div></td>
+          <td class="time"><textarea class="cell-editor time-editor" rows="1"></textarea></td>
+          <td class="sign"><textarea class="cell-editor sign-editor" rows="1"></textarea></td>
         </tr>`;
       }).join("\n");
     };
@@ -997,10 +999,10 @@ export default function ProductionAdmin() {
     .table-wrap{min-height:0;display:block}
     table{width:100%;border-collapse:collapse;table-layout:fixed;margin:0}
     col.no-col,col.time-col,col.sign-col{width:12.5%}col.desc-col{width:62.5%}
-    th,td{border:1px solid var(--line);padding:3px 5px;vertical-align:top;font-size:13px}
+    th,td{border:1px solid var(--line);padding:3px 5px;vertical-align:middle;font-size:13px}
     tr.empty-row td{height:8mm}
     th{background:rgba(0,0,0,.03);text-transform:uppercase;letter-spacing:.35px;font-size:12px;line-height:1.15;text-align:center}
-    td.no,td.time,td.sign{vertical-align:middle}
+    .cell-text{line-height:1.3;white-space:pre-wrap;overflow-wrap:anywhere}
     .cell-editor{display:block;border:none;padding:0;margin:0;background:transparent;resize:none;overflow:hidden;min-height:1.2em;line-height:1.3;font-size:13px;width:100%}
     .no-editor,.time-editor,.sign-editor{text-align:center}.no-editor{font-weight:700}
     .approvals{display:grid;grid-template-columns:1fr 1fr;gap:8px 12px}
