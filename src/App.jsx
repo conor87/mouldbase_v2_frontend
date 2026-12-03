@@ -184,6 +184,7 @@ function App() {
                 <Route path="/superadmin" element={<SuperAdminPanel />} />
                 <Route path="/stats" element={<Stats />} />
                 <Route path="/stats/:page" element={<Stats />} />
+                <Route path="/stats/:page/:subpage" element={<Stats />} />
                 <Route path="/dashboard" element={<Navigate to="/stats/tpm" replace />} />
                 <Route path="/work-hours" element={<Navigate to="/stats/work-hours" replace />} />
               </Route>
