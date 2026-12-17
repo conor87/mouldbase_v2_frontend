@@ -471,6 +471,7 @@ export default function Analytics() {
             user_id: entry.user_id,
             username: entry.username || `User #${entry.user_id}`,
             source: machine.source,
+            log_total_minutes: data.operator_totals?.[entry.user_id],
             entriesByKey: new Map(),
           };
           if (machine.source === "saved") worker.source = "saved";
@@ -940,7 +941,14 @@ export default function Analytics() {
   // ===== Operators logic =====
 
   const getOperatorEntries = (w) => w.entries;
-  const getOperatorTotal = (w) => getOperatorEntries(w).reduce((s, e) => s + e.minutes, 0);
+  const getOperatorTotal = (w) => {
+    if (w.source === "logs" && Number.isFinite(w.log_total_minutes)) return w.log_total_minutes;
+    const byWorkstation = new Map();
+    getOperatorEntries(w).forEach((entry) => {
+      byWorkstation.set(entry.workstation_id, (byWorkstation.get(entry.workstation_id) || 0) + entry.minutes);
+    });
+    return Math.max(0, ...byWorkstation.values());
+  };
 
 
   // ===== Production log CRUD =====
